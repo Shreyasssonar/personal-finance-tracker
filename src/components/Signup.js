@@ -48,8 +48,12 @@ const SignUpSignIn = () => {
   };
 
   const signUpWithEmail = async (e) => {
-    setLoading(true);
     e.preventDefault();
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+    setLoading(true);
     try {
       const result = await createUserWithEmailAndPassword(
         auth,
@@ -115,7 +119,7 @@ const SignUpSignIn = () => {
             <h2 style={{ textAlign: "center" }}>
               Log In on <span className="blue-text">Financely.</span>
             </h2>
-            <form onSubmit={signUpWithEmail}>
+            <form onSubmit={signInWithEmail}>
               <div className="input-wrapper">
                 <p>Email</p>
                 <input
@@ -137,9 +141,9 @@ const SignUpSignIn = () => {
               </div>
 
               <button
+                type="submit"
                 disabled={loading}
                 className="btn"
-                onClick={signInWithEmail}
               >
                 {loading ? "Loading..." : " Log In with Email and Password"}
               </button>
