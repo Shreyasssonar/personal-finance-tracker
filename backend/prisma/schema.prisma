@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model User {
+  id           String        @id @default(cuid())
+  firebaseUid  String        @unique
+  email        String        @unique
+  name         String?
+  photoUrl     String?
+  currency     String        @default("INR")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+
+  @@map("users")
+}
+
+model Transaction {
+  id               String          @id @default(cuid())
+  userId           String
+  type             TransactionType
+  name             String
+  amount           Decimal         @db.Decimal(14, 2)
+  category         String
+  transactionDate DateTime        @db.Date
+  notes            String?
+  source           String          @default("manual")
+  legacyDocumentId String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, legacyDocumentId])
+  @@index([userId, transactionDate])
+  @@index([userId, type, transactionDate])
+  @@map("transactions")
+}
